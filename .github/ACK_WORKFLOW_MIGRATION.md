@@ -41,17 +41,27 @@ also retain their scheduled, manual, release, and merge-group source events.
 
 ## Rollout and verification
 
-1. Review and merge the shared team-devtools implementation and then the callers.
-   Callers pin the shared implementation to a reviewed commit. A new trusted
+Use AAP-103650 to record acceptance evidence; do not close it until the live
+checks below have results and run URLs. The migrated PR-event ACK must run real
+jobs and succeed before merge; legacy target-triggered success is not proof.
+Trusted followers only run after their definitions exist on the default branch.
+Local mocks or green legacy Sonar results cannot validate the new production
+permissions, secrets, or required-check behavior.
+
+1. Shared team-devtools PR #551 has merged. All three shared calls pin reviewed
+   merge commit `5c301590627b226ba341527cecedaefb00f23bf4` on shared main. A new trusted
    follow-up runs only after its definition exists on the default branch.
 2. Smoke-test a same-repository PR and a fork PR. Verify conventional title edits,
    label additions/removals, and new commits rerun ACK, and labels are applied
    without 403 errors. Unclassified PRs must fail until classified.
 3. Confirm the existing ACK required-check name and merge-queue behavior where
    configured. Verify stale runs cannot label or auto-merge a newer PR revision.
-4. With the optional bot token configured in the existing `ack` environment,
-   verify project enrollment and auto-merge for an eligible bot PR. Ordinary
-   contributors must never become eligible through PR content.
+4. The shared execution job selects `environment: ack`; GitHub does not support
+   that keyword on a caller job using a reusable workflow. Keep the named bot
+   secret mappings: environment secrets take precedence over passed repository
+   or organization secrets with the same names. Verify token availability and
+   scopes, project enrollment and auto-merge, or record explicit N/A if optional
+   credentials are absent. Ordinary contributors must never qualify via PR text.
 5. Where Sonar is configured, verify source-commit analysis and coverage on a
    fork PR and a push to the default branch. Preserve required check names.
 6. Record workflow-focused checks, CI results, and post-merge smoke results in
@@ -62,3 +72,5 @@ Portal migrated independently in ansible-backstage-plugins PRs #971 and #1146.
 It no longer calls the shared ACK workflow in that implementation.
 
 [GitHub workflow-run security](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)
+
+[GitHub reusable workflow environment secrets](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#using-inputs-and-secrets-in-a-reusable-workflow)
