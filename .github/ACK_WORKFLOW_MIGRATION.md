@@ -48,7 +48,7 @@ Trusted followers only run after their definitions exist on the default branch.
 Local mocks or green legacy Sonar results cannot validate the new production
 permissions, secrets, or required-check behavior.
 
-1. Shared team-devtools PR #551 has merged. All three shared calls pin reviewed
+1. Shared team-devtools PR #551 has merged. Both trusted follower calls pin reviewed
    merge commit `5c301590627b226ba341527cecedaefb00f23bf4` on shared main. A new trusted
    follow-up runs only after its definition exists on the default branch.
 2. Smoke-test a same-repository PR and a fork PR. Verify conventional title edits,
@@ -74,3 +74,25 @@ It no longer calls the shared ACK workflow in that implementation.
 [GitHub workflow-run security](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)
 
 [GitHub reusable workflow environment secrets](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#using-inputs-and-secrets-in-a-reusable-workflow)
+
+## ACK execution and governance
+
+The PR check is inlined from shared `ack-check.yml` at revision
+`5c301590627b226ba341527cecedaefb00f23bf4` to avoid the observed cross-repository
+reusable-workflow startup failure. The workflow and job stay `ack`, preserving
+`ack / ack`. It uses only contents/PR read permissions and a pinned GitHub
+script action, with no checkout, inherited secrets, or release tooling.
+`actions: read` is needed by followers to inspect source runs, not by this
+check, which only reads the PR API. Merge-group handling is retained.
+
+Classification accepts the listed category labels or conventional title/body
+metadata, including from external contributors. It checks release category,
+not maintainer approval. Required human review and merge authorization remain
+separate repository controls; this check must not be represented as approval.
+Production acceptance must explicitly verify this classification policy as
+well as source-run success and trusted label/bot behavior.
+
+The pinned coverage follower has a known external Python report-pattern issue.
+Its existence check and green legacy Sonar runs do not prove Python coverage
+imports through the hardened path. Keep coverage acceptance open until the
+shared correction has scan evidence and this caller is re-pinned.

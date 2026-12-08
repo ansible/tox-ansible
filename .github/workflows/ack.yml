@@ -13,6 +13,37 @@ permissions:
   contents: read
   pull-requests: read
 
+# Inline read-only check from team-devtools@5c301590 (ack-check.yml).
+# Avoid the cross-repository reusable-workflow startup failure.
 jobs:
   ack:
-    uses: ansible/team-devtools/.github/workflows/ack-check.yml@5c301590627b226ba341527cecedaefb00f23bf4 # AAP-103650
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify PR classification
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const required = new Set(['breaking', 'chore', 'feat', 'fix']);
+            function inferLabels(pr) {
+              const title = pr.title || '';
+              const labels = [];
+              if (/^(?:\[[^\]]+\]\s*)*[a-z]+(\([^)]+\))?!:/i.test(title) ||
+                  /^BREAKING CHANGE: /im.test(pr.body || '')) labels.push('breaking');
+              if (/^(?:\[[^\]]+\]\s*)*feat(\([^)]+\))?:/i.test(title)) labels.push('feat');
+              if (/^(?:\[[^\]]+\]\s*)*fix(\([^)]+\))?:/i.test(title)) labels.push('fix');
+              if (/^(?:\[[^\]]+\]\s*)*(chore|build|ci|test|style)(\([^)]+\))?:/i.test(title) ||
+                  /pre-commit autoupdate/i.test(title)) labels.push('chore');
+              return labels;
+            }
+            if (context.payload.merge_group) {
+              core.info('Merge-group ACK: individual pull requests were checked before queuing.');
+              return;
+            }
+            if (!context.payload.pull_request) throw new Error('Expected a pull request or merge group.');
+            const {data: pr} = await github.rest.pulls.get({...context.repo, pull_number: context.payload.pull_request.number});
+            const existing = pr.labels.some(label => required.has(label.name));
+            // Like Portal, accept a conventional title while trusted labeling catches up.
+            // The privileged follow-up independently fetches and validates the current PR.
+            if (!existing && inferLabels(pr).length === 0) {
+              core.setFailed('Requires a breaking, chore, feat, or fix label, or a matching conventional-commit title.');
+            }
