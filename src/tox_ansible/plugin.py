@@ -1504,6 +1504,13 @@ def conf_commands_pre(
     req_paths = TEST_REQUIREMENTS_YML.get(test_type, [])
     cwd = Path.cwd()
     found_reqs = [p for p in req_paths if (cwd / p).is_file()]
+    if test_type == "molecule":
+        # Molecule's ansible-native placement is scenario-local, and the fixed
+        # paths above do not include it (#591).
+        found_reqs.extend(
+            path.relative_to(cwd).as_posix()
+            for path in sorted(cwd.glob("extensions/molecule/*/requirements.yml"))
+        )
     if found_reqs:
         _add_collection_req_commands(commands, found_reqs, envdir, acv, end_group)
 

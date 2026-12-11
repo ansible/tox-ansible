@@ -115,6 +115,49 @@ def test_commands_pre_unit(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> N
     assert result[2] == "echo ::endgroup::"
 
 
+def test_commands_pre_molecule_installs_scenario_requirements(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A scenario-local requirements.yml is installed for molecule envs (#591).
+
+    Args:
+        monkeypatch: Pytest fixture.
+        tmp_path: Pytest fixture.
+    """
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.chdir(tmp_path)
+    scenario_req = tmp_path / "extensions" / "molecule" / "default" / "requirements.yml"
+    scenario_req.parent.mkdir(parents=True)
+    scenario_req.write_text("---\ncollections:\n  - name: community.general\n", encoding="utf-8")
+
+    ini_file = tmp_path / "tox.ini"
+    ini_file.touch()
+    source = discover_source(ini_file, None)
+
+    conf = Config.make(
+        _parsed(work_dir=tmp_path, config_file=ini_file, root_dir=tmp_path),
+        pos_args=[],
+        source=source,
+        extra_envs=[],
+    ).get_env("molecule-py3.13-2.19")
+
+    conf.add_config(
+        keys=["env_dir", "envdir"],
+        of_type=Path,
+        default=tmp_path,
+        desc="",
+    )
+
+    result = conf_commands_pre(
+        env_conf=conf,
+        collection=Collection(name="test", namespace="test", version="1.0.0"),
+        test_type="molecule",
+        ansible_version="2.19",
+    )
+    installed = [cmd for cmd in result if "requirements.yml" in cmd]
+    assert any("extensions/molecule/default/requirements.yml" in cmd for cmd in installed), result
+
+
 def test_commands_pre_sanity(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Test pre-command generation for sanity tests includes git init.
 
