@@ -643,6 +643,33 @@ def discover_molecule_scenarios(project_dir: Path) -> bool:
     )
 
 
+def discover_molecule_requirements(project_dir: Path) -> list[str]:
+    """Discover scenario-local collection requirement files.
+
+    Molecule keeps a scenario's collection dependencies in
+    ``extensions/molecule/<scenario>/requirements.yml``. tox-ansible scopes
+    the collections path for molecule environments, so Molecule's own
+    dependency step does not install them; the pre-commands install the
+    discovered files explicitly.
+
+    Args:
+        project_dir: The project root directory.
+
+    Returns:
+        Relative POSIX paths to the scenario requirement files, ordered by
+        scenario name.
+    """
+    molecule_dir = project_dir / "extensions" / "molecule"
+    if not molecule_dir.is_dir():
+        return []
+    requirements = []
+    for scenario in sorted(molecule_dir.iterdir(), key=lambda path: path.name):
+        requirement = scenario / "requirements.yml"
+        if scenario.is_dir() and requirement.is_file():
+            requirements.append(requirement.relative_to(project_dir).as_posix())
+    return requirements
+
+
 def discover_integration_tests(project_dir: Path) -> bool:
     """Check if ansible-test or pytest-style integration tests exist.
 
@@ -1501,8 +1528,10 @@ def conf_commands_pre(
     if in_action():
         commands.append(end_group)
 
-    req_paths = TEST_REQUIREMENTS_YML.get(test_type, [])
     cwd = Path.cwd()
+    req_paths = list(TEST_REQUIREMENTS_YML.get(test_type, []))
+    if test_type == "molecule":
+        req_paths.extend(discover_molecule_requirements(cwd))
     found_reqs = [p for p in req_paths if (cwd / p).is_file()]
     if found_reqs:
         _add_collection_req_commands(commands, found_reqs, envdir, acv, end_group)

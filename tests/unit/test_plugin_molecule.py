@@ -29,6 +29,7 @@ from tox_ansible.plugin import (
     conf_commands_pre,
     conf_deps,
     discover_integration_tests,
+    discover_molecule_requirements,
     discover_molecule_scenarios,
     tox_add_env_config,
 )
@@ -249,6 +250,79 @@ def test_commands_pre_molecule_with_requirements(
     assert "ade install -r tests/integration/requirements.yml" in result[5]
     assert "ade install -r tests/molecule/requirements.yml" in result[6]
     assert result[7] == "echo ::endgroup::"
+
+
+def test_commands_pre_molecule_with_scenario_requirements(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Test molecule pre-commands install scenario-local requirements.yml.
+
+    Args:
+        monkeypatch: Pytest fixture.
+        tmp_path: Pytest fixture.
+    """
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.chdir(tmp_path)
+
+    scenario_dir = tmp_path / "extensions" / "molecule" / "default"
+    scenario_dir.mkdir(parents=True)
+    (scenario_dir / "molecule.yml").write_text("---\nscenario:\n  name: default\n")
+    (scenario_dir / "requirements.yml").write_text("collections: []")
+
+    ini_file = tmp_path / "tox.ini"
+    ini_file.touch()
+    source = discover_source(ini_file, None)
+
+    conf = Config.make(
+        Parsed(
+            work_dir=tmp_path,
+            override=[],
+            config_file=ini_file,
+            root_dir=tmp_path,
+            result_json=None,
+        ),
+        pos_args=[],
+        source=source,
+        extra_envs=[],
+    ).get_env("molecule-py3.14-2.20")
+
+    conf.add_config(
+        keys=["env_dir", "envdir"],
+        of_type=Path,
+        default=tmp_path,
+        desc="",
+    )
+
+    result = conf_commands_pre(
+        env_conf=conf,
+        collection=Collection(name="test", namespace="test", version="1.0.0"),
+        test_type="molecule",
+        ansible_version="2.20",
+    )
+    assert "ade install -r extensions/molecule/default/requirements.yml" in "\n".join(result), (
+        result
+    )
+
+
+def test_discover_molecule_requirements(tmp_path: Path) -> None:
+    """Test discovery of scenario-local requirements.yml files.
+
+    Args:
+        tmp_path: Pytest fixture.
+    """
+    assert discover_molecule_requirements(tmp_path) == []
+
+    molecule_dir = tmp_path / "extensions" / "molecule"
+    scenario_dir = molecule_dir / "default"
+    scenario_dir.mkdir(parents=True)
+    (scenario_dir / "requirements.yml").write_text("collections: []")
+    (molecule_dir / "other").mkdir()
+    (molecule_dir / "README.md").write_text("not a scenario")
+
+    assert discover_molecule_requirements(tmp_path) == [
+        "extensions/molecule/default/requirements.yml"
+    ]
 
 
 def test_discover_molecule_scenarios_found(tmp_path: Path) -> None:
