@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import io
 import os
+import shlex
 
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -303,6 +304,62 @@ def test_commands_pre_molecule_with_scenario_requirements(
     assert "ade install -r extensions/molecule/default/requirements.yml" in "\n".join(result), (
         result
     )
+
+
+def test_commands_pre_molecule_quotes_scenario_requirements(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Scenario paths with shell metacharacters are passed as literals.
+
+    Args:
+        monkeypatch: Pytest fixture.
+        tmp_path: Pytest fixture.
+    """
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.chdir(tmp_path)
+
+    scenario = "my scenario$(touch pwned)"
+    scenario_dir = tmp_path / "extensions" / "molecule" / scenario
+    scenario_dir.mkdir(parents=True)
+    (scenario_dir / "requirements.yml").write_text("collections: []")
+
+    ini_file = tmp_path / "tox.ini"
+    ini_file.touch()
+    source = discover_source(ini_file, None)
+
+    conf = Config.make(
+        Parsed(
+            work_dir=tmp_path,
+            override=[],
+            config_file=ini_file,
+            root_dir=tmp_path,
+            result_json=None,
+        ),
+        pos_args=[],
+        source=source,
+        extra_envs=[],
+    ).get_env("molecule-py3.14-2.20")
+
+    conf.add_config(
+        keys=["env_dir", "envdir"],
+        of_type=Path,
+        default=tmp_path,
+        desc="",
+    )
+
+    result = conf_commands_pre(
+        env_conf=conf,
+        collection=Collection(name="test", namespace="test", version="1.0.0"),
+        test_type="molecule",
+        ansible_version="2.20",
+    )
+
+    install = next(cmd for cmd in result if "requirements.yml" in cmd)
+    argv = shlex.split(install)
+    assert argv[:2] == ["bash", "-c"]
+    expected = shlex.quote(f"extensions/molecule/{scenario}/requirements.yml")
+    assert f"ade install -r {expected}" in argv[2]
 
 
 def test_discover_molecule_requirements(tmp_path: Path) -> None:
