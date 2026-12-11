@@ -1567,6 +1567,9 @@ def conf_passenv() -> list[str]:
     """
     passenv = []
     passenv.append("GITHUB_TOKEN")
+    # a container-driving Molecule scenario reads these to reach its runtime,
+    # and tox passes neither through by default (#590)
+    passenv.extend(("CONTAINER_HOST", "DOCKER_HOST"))
     return passenv
 
 
