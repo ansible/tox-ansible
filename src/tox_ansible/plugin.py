@@ -643,6 +643,29 @@ def discover_molecule_scenarios(project_dir: Path) -> bool:
     )
 
 
+def _declares_collection_requirements(requirement: Path) -> bool:
+    """Check whether a requirements file declares collection requirements.
+
+    ADE only understands the ``collections`` key, while Molecule also accepts
+    role-only requirements files. Passing a role-only file to ADE raises a
+    ``KeyError``, so those files must be left to Molecule's role dependency
+    handling.
+
+    Args:
+        requirement: The requirements file path.
+
+    Returns:
+        True when the file declares a ``collections`` list.
+    """
+    try:
+        with requirement.open() as fileh:
+            data = yaml.safe_load(fileh)
+    except (OSError, yaml.YAMLError) as exc:
+        logger.warning("Cannot read molecule requirements file %s: %s", requirement, exc)
+        return False
+    return isinstance(data, dict) and isinstance(data.get("collections"), list)
+
+
 def discover_molecule_requirements(project_dir: Path) -> list[str]:
     """Discover scenario-local collection requirement files.
 
@@ -650,14 +673,15 @@ def discover_molecule_requirements(project_dir: Path) -> list[str]:
     ``extensions/molecule/<scenario>/requirements.yml``. tox-ansible scopes
     the collections path for molecule environments, so Molecule's own
     dependency step does not install them; the pre-commands install the
-    discovered files explicitly.
+    discovered files explicitly. Role-only files are not returned because
+    ADE cannot install roles and Molecule handles them itself.
 
     Args:
         project_dir: The project root directory.
 
     Returns:
-        Relative POSIX paths to the scenario requirement files, ordered by
-        scenario name.
+        Relative POSIX paths to the scenario requirement files that declare
+        collections, ordered by scenario name.
     """
     molecule_dir = project_dir / "extensions" / "molecule"
     if not molecule_dir.is_dir():
@@ -665,7 +689,11 @@ def discover_molecule_requirements(project_dir: Path) -> list[str]:
     requirements = []
     for scenario in sorted(molecule_dir.iterdir(), key=lambda path: path.name):
         requirement = scenario / "requirements.yml"
-        if scenario.is_dir() and requirement.is_file():
+        if (
+            scenario.is_dir()
+            and requirement.is_file()
+            and _declares_collection_requirements(requirement)
+        ):
             requirements.append(requirement.relative_to(project_dir).as_posix())
     return requirements
 

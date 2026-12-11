@@ -317,6 +317,19 @@ def test_discover_molecule_requirements(tmp_path: Path) -> None:
     scenario_dir = molecule_dir / "default"
     scenario_dir.mkdir(parents=True)
     (scenario_dir / "requirements.yml").write_text("collections: []")
+
+    role_scenario = molecule_dir / "roles-only"
+    role_scenario.mkdir()
+    (role_scenario / "requirements.yml").write_text("roles:\n  - example.role\n")
+
+    broken_scenario = molecule_dir / "broken"
+    broken_scenario.mkdir()
+    (broken_scenario / "requirements.yml").write_text("collections: [")
+
+    empty_scenario = molecule_dir / "empty"
+    empty_scenario.mkdir()
+    (empty_scenario / "requirements.yml").write_text("")
+
     (molecule_dir / "other").mkdir()
     (molecule_dir / "README.md").write_text("not a scenario")
 
