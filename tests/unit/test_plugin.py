@@ -37,6 +37,7 @@ from tox_ansible.plugin import (
     conf_commands,
     conf_commands_pre,
     conf_deps,
+    conf_passenv,
     conf_setenv,
     generate_gh_matrix,
     get_collection,
@@ -46,6 +47,18 @@ from tox_ansible.plugin import (
 
 if typing.TYPE_CHECKING:
     from collections.abc import Generator
+
+
+def test_conf_passenv_includes_container_hosts() -> None:
+    """Container host variables must reach molecule environments (#590).
+
+    A scenario driving rootless podman or a remote Docker host reads
+    CONTAINER_HOST / DOCKER_HOST, which tox does not pass through by default.
+    """
+    passenv = conf_passenv()
+    assert "GITHUB_TOKEN" in passenv
+    assert "CONTAINER_HOST" in passenv
+    assert "DOCKER_HOST" in passenv
 
 
 def _parsed(**kwargs: object) -> Parsed:
