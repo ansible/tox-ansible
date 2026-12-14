@@ -52,11 +52,11 @@ Fetch both pages (WebFetch or equivalent). Produce a short summary:
 - Always include `milestone` and `devel` on Python versions that support the
   newest maintained cores (match existing project convention).
 - Pair each core with control-node Python versions from the community table,
-  intersected with tox-ansible’s Python floor/ceiling (today **3.11–3.14**).
+  intersected with tox-ansible’s Python floor/ceiling (today **3.11–3.15**).
 - Drop community-EOL cores from `ENV_LIST` (they may still appear only in
   `DOWNSTREAM_EXTRA` if AAP still supports them).
 - Keep the `galaxy` entry and the
-  `{integration, sanity, unit}-pyX.Y-{...}` factor syntax.
+  `{integration, molecule, sanity, unit}-pyX.Y-{...}` factor syntax.
 
 ### 3. Derive `DOWNSTREAM_EXTRA`
 

@@ -40,7 +40,7 @@ if TYPE_CHECKING:
 
     from _pytest.python import Metafunc
 
-GH_MATRIX_LENGTH = 40
+GH_MATRIX_LENGTH = 37
 
 
 def run(  # noqa: PLR0913
