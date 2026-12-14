@@ -179,6 +179,49 @@ def test_ade_workflow_coverage_config(
     assert not (collection_dir / ".coveragerc").exists()
 
 
+@pytest.mark.parametrize("coverage_enabled", (False, True))
+def test_interpreter_discovery_preserves_fresh_environment(
+    module_fixture_dir: Path,
+    tmp_path: Path,
+    tox_bin: Path,
+    *,
+    coverage_enabled: bool,
+) -> None:
+    """Resolve an interpreter without populating an unowned environment directory.
+
+    Args:
+        module_fixture_dir: Pytest fixture containing the collection configuration.
+        tmp_path: Pytest fixture for a temporary directory.
+        tox_bin: Pytest fixture for the tox binary.
+        coverage_enabled: Whether to generate a coverage configuration.
+    """
+    collection_dir = tmp_path / "collection"
+    shutil.copytree(module_fixture_dir, collection_dir)
+    env_name = f"unit-py{sys.version_info.major}.{sys.version_info.minor}-devel"
+    cmd = [str(tox_bin), "config", "--ansible"]
+    if coverage_enabled:
+        cmd.append("--coverage")
+    cmd.extend(["--conf", "tox-ansible.ini", "-e", env_name, "-k", "env_python", "set_env", "-qq"])
+
+    proc = subprocess.run(
+        cmd,
+        cwd=collection_dir,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    config = ConfigParser()
+    config.read_string(proc.stdout)
+    env_config = config[f"testenv:{env_name}"]
+    env_dir = collection_dir / ".tox" / env_name
+    cache_dir = collection_dir / ".tox" / ".tox-ansible" / "cache" / env_name
+
+    assert env_config["env_python"]
+    assert f"XDG_CACHE_HOME={cache_dir}" in env_config["set_env"]
+    assert not env_dir.exists()
+
+
 @pytest.mark.slow
 def test_ade_workflow_e2e(
     module_fixture_dir: Path,

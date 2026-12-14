@@ -13,10 +13,18 @@ Decisions that are fully reflected in the codebase.
 | [ADR-001](ADR-001-downstream-matrix-extends-upstream.md) | Downstream Matrix Extends Upstream | 2026-07-13 |
 | [ADR-002](ADR-002-time-based-scenario-job-bucketing.md) | Time-based Scenario Job Bucketing | 2026-11-19 |
 
+## Proposed
+
+Decisions under consideration — not yet accepted or implemented.
+
+| ADR | Title | Date |
+|-----|-------|------|
+| [ADR-003](ADR-003-cache-outside-environment.md) | Keep Discovery Caches Outside Tox Environments | 2026-12-14 |
+
 ## Creating New ADRs
 
 1. Copy the template from `../templates/adr.md`
-2. Use the next available number (currently ADR-003)
+2. Use the next available number (currently ADR-004)
 3. Include:
    - Status (Proposed → Accepted → Implemented)
    - Date

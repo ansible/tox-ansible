@@ -946,6 +946,40 @@ def test_conf_deps_coverage() -> None:
     assert "pytest-cov" not in integration_deps
 
 
+@pytest.mark.parametrize("test_type", ("unit", "integration", "sanity", "molecule", "galaxy"))
+def test_conf_setenv_cache_outside_environment(tmp_path: Path, test_type: str) -> None:
+    """Keep discovery caches outside tox-owned environments and isolated by name.
+
+    Args:
+        tmp_path: Pytest fixture for a temporary directory.
+        test_type: The generated environment type.
+    """
+    ini_file = tmp_path / "tox.ini"
+    ini_file.touch()
+    config = Config.make(
+        _parsed(work_dir=tmp_path, config_file=ini_file, root_dir=tmp_path),
+        pos_args=[],
+        source=discover_source(ini_file, None),
+        extra_envs=[],
+    )
+    cache_dirs = []
+    for suffix in ("first", "second"):
+        conf = config.get_env(f"{test_type}-{suffix}")
+        env_dir = tmp_path / "custom" / conf.name
+        conf.add_config(keys=["env_dir", "envdir"], of_type=Path, default=env_dir, desc="")
+
+        result = conf_setenv(env_conf=conf, test_type=test_type)
+        settings = dict(line.split("=", 1) for line in result.splitlines())
+        cache_dir = Path(settings["XDG_CACHE_HOME"])
+
+        assert cache_dir == env_dir.parent / ".tox-ansible" / "cache" / conf.name
+        assert not cache_dir.is_relative_to(env_dir)
+        assert not env_dir.exists()
+        cache_dirs.append(cache_dir)
+
+    assert cache_dirs[0] != cache_dirs[1]
+
+
 def test_conf_setenv_collections_path(tmp_path: Path) -> None:
     """Test that ANSIBLE_COLLECTIONS_PATH is set to '.' for isolation.
 

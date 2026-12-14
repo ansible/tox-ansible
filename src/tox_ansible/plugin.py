@@ -1573,7 +1573,7 @@ def conf_passenv() -> list[str]:
 def conf_setenv(env_conf: EnvConfigSet, test_type: str) -> str:
     """Build the set environment variables for the tox environment.
 
-    Set the XDG_CACHE_HOME to the environment directory to isolate it
+    Keep caches isolated without populating the environment before tox owns it.
 
     Args:
         env_conf: The tox environment configuration object.
@@ -1582,9 +1582,10 @@ def conf_setenv(env_conf: EnvConfigSet, test_type: str) -> str:
     Returns:
         The set environment variables.
     """
-    setenv = [
-        f"XDG_CACHE_HOME={env_conf['env_dir']}/.cache",
-    ]
+    # Interpreter discovery may write caches before tox creates .tox-info.json.
+    # Keep those writes outside env_dir so tox can safely create a fresh environment.
+    cache_dir = Path(env_conf["env_dir"]).parent / ".tox-ansible" / "cache" / env_conf.name
+    setenv = [f"XDG_CACHE_HOME={cache_dir}"]
 
     if test_type != "galaxy":
         setenv.insert(0, "ANSIBLE_COLLECTIONS_PATH=.")
