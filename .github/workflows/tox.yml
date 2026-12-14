@@ -31,13 +31,14 @@ jobs:
     secrets: inherit
     with:
       min_python: "3.11"
-      max_python: "3.15"
+      max_python: "3.14"
       jobs_producing_coverage: 7
       other_names: |
         docs
         lint
         pkg
         devel
+        py315
 
   smoke-matrix:
     # Uncomment the below line when all tests start passing
