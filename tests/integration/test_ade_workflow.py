@@ -197,7 +197,11 @@ def test_ade_workflow_e2e(
     repo_root = Path(__file__).resolve().parents[2]
 
     collection_dir = tmp_path / "collection"
-    shutil.copytree(module_fixture_dir, collection_dir)
+    shutil.copytree(
+        module_fixture_dir,
+        collection_dir,
+        ignore=shutil.ignore_patterns(".tox"),
+    )
 
     venv_dir = tmp_path / "venv"
     subprocess.run(
