@@ -463,6 +463,8 @@ def test_add_ansible_matrix_molecule_auto_found(
     assert len(molecule_envs) > 1
     assert "molecule-py3.12-2.19" in molecule_envs
     assert "molecule-py3.14-2.20" in molecule_envs
+    assert "molecule-py3.13-2.22" in molecule_envs
+    assert "molecule-py3.14-2.22" in molecule_envs
 
 
 def test_add_ansible_matrix_molecule_auto_not_found(
