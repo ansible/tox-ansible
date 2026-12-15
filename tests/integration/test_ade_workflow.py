@@ -197,6 +197,7 @@ def test_ade_workflow_e2e(
     repo_root = Path(__file__).resolve().parents[2]
 
     collection_dir = tmp_path / "collection"
+    # Earlier tox config calls can leave incomplete environments in the fixture.
     shutil.copytree(
         module_fixture_dir,
         collection_dir,
@@ -242,7 +243,7 @@ def test_ade_workflow_e2e(
 
     py_minor = sys.version_info.minor
     py_ver = f"{sys.version_info.major}.{py_minor}"
-    core_ver = {10: "2.17", 11: "2.19", 12: "2.19", 13: "2.19", 14: "2.20"}.get(
+    core_ver = {10: "2.17", 11: "2.19", 12: "2.19", 13: "2.19", 14: "2.20", 15: "2.22"}.get(
         py_minor,
         "2.19",
     )

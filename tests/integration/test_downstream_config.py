@@ -42,6 +42,6 @@ def test_pyproject_downstream(
     env_names = proc.stdout.strip().splitlines()
     assert any("2.16" in name for name in env_names)
     assert any("2.18" in name for name in env_names)
-    assert any("2.19" in name for name in env_names)
+    assert any("2.22" in name for name in env_names)
     assert any("devel" in name for name in env_names)
     assert any("unit" in name for name in env_names)
