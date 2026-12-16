@@ -180,7 +180,7 @@ def test_add_ansible_matrix_default_excludes_extras(
     env_list = add_ansible_matrix(_make_state(ini_file))
     assert not any("2.16" in name for name in env_list.envs)
     assert not any("2.18" in name for name in env_list.envs)
-    assert any("2.19" in name for name in env_list.envs)
+    assert "unit-py3.15-2.22" in env_list.envs
 
 
 def test_add_ansible_matrix_downstream_extends(
@@ -201,7 +201,7 @@ def test_add_ansible_matrix_downstream_extends(
     env_list = add_ansible_matrix(_make_state(ini_file))
     assert any("2.16" in name for name in env_list.envs)
     assert any("2.18" in name for name in env_list.envs)
-    assert any("2.19" in name for name in env_list.envs)
+    assert "unit-py3.15-2.22" in env_list.envs
     assert any("devel" in name for name in env_list.envs)
     assert "unit-py3.12-2.16" in env_list.envs
     assert "unit-py3.13-2.18" in env_list.envs
@@ -245,7 +245,7 @@ def test_add_ansible_matrix_downstream_dedupes_overlap(
     # Force an overlap so the `if env_name not in seen` false branch is hit.
     monkeypatch.setattr(
         "tox_ansible.plugin.DOWNSTREAM_EXTRA",
-        "{integration, sanity, unit}-py3.12-2.19\n{integration, sanity, unit}-py3.12-2.16\n",
+        "{integration, sanity, unit}-py3.12-2.20\n{integration, sanity, unit}-py3.12-2.16\n",
     )
     ini_file = tmp_path / "tox-ansible.ini"
     ini_file.write_text("[ansible]\ndownstream = true\n")
@@ -253,5 +253,5 @@ def test_add_ansible_matrix_downstream_dedupes_overlap(
     monkeypatch.chdir(tmp_path)
 
     env_list = add_ansible_matrix(_make_state(ini_file))
-    assert env_list.envs.count("unit-py3.12-2.19") == 1
+    assert env_list.envs.count("unit-py3.12-2.20") == 1
     assert "unit-py3.12-2.16" in env_list.envs
