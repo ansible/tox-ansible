@@ -55,10 +55,10 @@ ALLOWED_EXTERNALS = [
 ]
 ENV_LIST = """
 galaxy
-{integration, molecule, sanity, unit}-py3.11-{ 2.19 }
-{integration, molecule, sanity, unit}-py3.12-{2.19, 2.20, 2.21}
-{integration, molecule, sanity, unit}-py3.13-{2.19, 2.20, 2.21, milestone, devel}
-{integration, molecule, sanity, unit}-py3.14-{2.20, 2.21, milestone, devel}
+{integration, molecule, sanity, unit}-py3.12-{2.20, 2.21}
+{integration, molecule, sanity, unit}-py3.13-{2.20, 2.21, 2.22, milestone, devel}
+{integration, molecule, sanity, unit}-py3.14-{2.20, 2.21, 2.22, milestone, devel}
+{integration, molecule, sanity, unit}-py3.15-{2.22, milestone, devel}
 """
 # ^ py314 is NOT supported before 2.20! If is in official metadata of the
 # release branch, is not supported.

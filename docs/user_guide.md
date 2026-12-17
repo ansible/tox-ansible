@@ -120,7 +120,7 @@ A list of dynamically generated Ansible environments will be displayed specifica
 
     ```bash
     tox list --ansible --conf tox-ansible.ini
-    tox -e unit-py3.13-2.19 --ansible --conf tox-ansible.ini
+    tox -e unit-py3.13-2.22 --ansible --conf tox-ansible.ini
     ```
 
     See the [Configuration](configuration.md) page for details on both approaches.
@@ -138,7 +138,7 @@ The arguments after the `--` will be passed to the `ansible-test` command. Thus 
 Same can be done to pass arguments to the `pytest` commands for the `unit-*` and `integration-*` environments:
 
 ```bash
-tox -e unit-py3.13-2.19 --ansible -- --junit-xml=tests/output/junit/unit.xml
+tox -e unit-py3.13-2.22 --ansible -- --junit-xml=tests/output/junit/unit.xml
 ```
 
 ## Unit test coverage
@@ -146,7 +146,7 @@ tox -e unit-py3.13-2.19 --ansible -- --junit-xml=tests/output/junit/unit.xml
 Use `--coverage` to generate a coverage report for Python files in the collection's `plugins/` directory while running unit tests:
 
 ```bash
-tox -e unit-py3.13-2.19 --ansible --coverage
+tox -e unit-py3.13-2.22 --ansible --coverage
 ```
 
 tox-ansible installs `pytest-cov` and generates the required path mappings automatically, including the collection-specific installation path created by Ansible Dev Environment. Eligible Python files below `plugins/` that the unit tests do not import appear with 0% coverage. The collection does not need a `.coveragerc` or a custom unit test command.
@@ -158,7 +158,7 @@ Coverage can also be enabled persistently with `coverage = true` in `[tool.tox-a
 Additional pytest-cov options can be passed after `--`, for example:
 
 ```bash
-tox -e unit-py3.13-2.19 --ansible --coverage -- --cov-report=xml
+tox -e unit-py3.13-2.22 --ansible --coverage -- --cov-report=xml
 ```
 
 ## Usage in a CI/CD pipeline

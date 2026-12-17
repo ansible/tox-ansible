@@ -38,6 +38,7 @@ jobs:
         lint
         pkg
         devel
+        py315
 
   smoke-matrix:
     # Uncomment the below line when all tests start passing

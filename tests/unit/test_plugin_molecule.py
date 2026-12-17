@@ -462,8 +462,10 @@ def test_add_ansible_matrix_molecule_auto_found(
     assert any("molecule" in name for name in env_list.envs)
     molecule_envs = [name for name in env_list.envs if name.startswith("molecule-")]
     assert len(molecule_envs) > 1
-    assert "molecule-py3.12-2.19" in molecule_envs
+    assert "molecule-py3.15-2.22" in molecule_envs
     assert "molecule-py3.14-2.20" in molecule_envs
+    assert "molecule-py3.13-2.22" in molecule_envs
+    assert "molecule-py3.14-2.22" in molecule_envs
 
 
 def test_add_ansible_matrix_molecule_auto_not_found(
