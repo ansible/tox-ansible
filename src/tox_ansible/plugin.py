@@ -1562,19 +1562,14 @@ def conf_deps(test_type: str, *, coverage_enabled: bool = False) -> str:
 def conf_passenv(test_type: str) -> list[str]:
     """Build the pass environment variables for the tox environment.
 
-    Molecule scenarios commonly drive containers through a rootless socket or a
-    remote daemon, so the container host address is passed through for them.
-
     Args:
         test_type: The test type.
 
     Returns:
         The pass environment variables.
     """
-    passenv = ["GITHUB_TOKEN"]
-    if test_type == "molecule":
-        passenv.extend(["CONTAINER_HOST", "DOCKER_HOST"])
-    return passenv
+    container_hosts = ["CONTAINER_HOST", "DOCKER_HOST"] if test_type == "molecule" else []
+    return ["GITHUB_TOKEN", *container_hosts]
 
 
 def conf_setenv(env_conf: EnvConfigSet, test_type: str) -> str:
