@@ -498,7 +498,7 @@ def tox_add_env_config(env_conf: EnvConfigSet, state: State) -> None:
         ),
         description=desc_for_env(env_conf.name),
         deps=conf_deps(test_type=test_type, coverage_enabled=coverage_enabled),
-        passenv=conf_passenv(),
+        passenv=conf_passenv(test_type=test_type),
         setenv=conf_setenv(env_conf=env_conf, test_type=test_type),
         skip_install=True,
     )
@@ -1559,15 +1559,17 @@ def conf_deps(test_type: str, *, coverage_enabled: bool = False) -> str:
     return "\n".join(deps)
 
 
-def conf_passenv() -> list[str]:
+def conf_passenv(test_type: str) -> list[str]:
     """Build the pass environment variables for the tox environment.
+
+    Args:
+        test_type: The test type.
 
     Returns:
         The pass environment variables.
     """
-    passenv = []
-    passenv.append("GITHUB_TOKEN")
-    return passenv
+    container_hosts = ["CONTAINER_HOST", "DOCKER_HOST"] if test_type == "molecule" else []
+    return ["GITHUB_TOKEN", *container_hosts]
 
 
 def conf_setenv(env_conf: EnvConfigSet, test_type: str) -> str:
